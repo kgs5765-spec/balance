@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>골라골라! - 현명한 선택 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fff8ec;
+    --ink:#3a2e2a;
+    --pink:#ff7a9c;
+    --pink-d:#e85d82;
+    --blue:#5bc0eb;
+    --blue-d:#3a9fcc;
+    --yellow:#ffd24c;
+    --green:#7ed957;
+    --green-d:#5cb83a;
+    --purple:#b388ff;
+    --orange:#ff9f45;
+    --shadow:#3a2e2a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Jua',sans-serif;
+    background:var(--paper);
+    background-image:radial-gradient(var(--yellow) 1.5px, transparent 1.5px);
+    background-size:28px 28px;
+    color:var(--ink);
+    overflow-x:hidden;
+    -webkit-user-select:none;user-select:none;
+  }
+  .wrap{max-width:860px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:16px;}
+  .hidden{display:none !important;}
+
+  /* ---- buttons ---- */
+  .btn{
+    font-family:'Jua',sans-serif;cursor:pointer;border:4px solid var(--ink);
+    border-radius:22px;background:#fff;color:var(--ink);
+    box-shadow:0 6px 0 var(--shadow);transition:transform .08s, box-shadow .08s;
+    padding:14px 22px;font-size:1.3rem;
+  }
+  .btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--shadow);}
+  .btn.pink{background:var(--pink);color:#fff;}
+  .btn.blue{background:var(--blue);color:#fff;}
+  .btn.green{background:var(--green);color:#fff;}
+  .btn.yellow{background:var(--yellow);}
+  .btn.purple{background:var(--purple);color:#fff;}
+  .btn.small{font-size:1rem;padding:9px 16px;border-width:3px;box-shadow:0 4px 0 var(--shadow);border-radius:16px;}
+
+  /* ---- header ---- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;min-height:52px;}
+  .home-btn{font-size:1.6rem;line-height:1;}
+  .pill{
+    background:#fff;border:4px solid var(--ink);border-radius:30px;padding:8px 18px;
+    font-size:1.4rem;box-shadow:0 5px 0 var(--shadow);display:inline-flex;align-items:center;gap:8px;
+  }
+  .pill.money{background:var(--green);color:#fff;}
+  .pill.round{background:var(--yellow);}
+
+  /* ================= HOME ================= */
+  .home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px;animation:pop .5s ease;}
+  .logo{font-size:clamp(3.2rem,13vw,6rem);line-height:.95;letter-spacing:1px;
+    color:var(--pink);text-shadow:4px 4px 0 var(--ink),8px 8px 0 var(--yellow);transform:rotate(-3deg);}
+  .logo small{display:block;font-size:1.3rem;color:var(--ink);text-shadow:none;font-family:'Gaegu';font-weight:700;margin-top:14px;transform:rotate(2deg);}
+  .mascot{font-size:4.5rem;animation:bob 2.4s ease-in-out infinite;}
+  .modes{display:flex;flex-direction:column;gap:16px;width:100%;max-width:380px;}
+  .mode-card{
+    display:flex;align-items:center;gap:14px;text-align:left;padding:16px 20px;font-size:1.35rem;
+  }
+  .mode-card .emo{font-size:2.4rem;line-height:1;}
+  .mode-card .sub{display:block;font-size:.85rem;font-family:'Gaegu';font-weight:700;opacity:.85;margin-top:2px;}
+  .teacher-link{margin-top:6px;font-family:'Gaegu';font-weight:700;font-size:1.05rem;color:var(--blue-d);
+    background:none;border:none;cursor:pointer;text-decoration:underline dotted;}
+
+  /* ================= PLAY ================= */
+  .play{flex:1;display:flex;flex-direction:column;}
+  .question{text-align:center;font-size:clamp(1.4rem,5vw,2rem);margin:4px 0 14px;}
+  .timerbar{height:14px;background:#fff;border:3px solid var(--ink);border-radius:20px;overflow:hidden;margin-bottom:16px;box-shadow:0 4px 0 var(--shadow);}
+  .timerfill{height:100%;width:100%;background:var(--green);border-radius:20px;transition:width .1s linear, background .3s;}
+
+  .choices{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:center;}
+  .choice{
+    position:relative;cursor:pointer;background:#fff;border:5px solid var(--ink);border-radius:28px;
+    box-shadow:0 8px 0 var(--shadow);padding:18px 12px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:10px;transition:transform .1s, box-shadow .1s;min-height:230px;text-align:center;
+  }
+  .choice:active{transform:translateY(6px);box-shadow:0 2px 0 var(--shadow);}
+  .choice .emo{font-size:clamp(3.5rem,16vw,6rem);line-height:1;}
+  .choice .label{font-size:clamp(1.2rem,5vw,1.7rem);}
+  .choice .price{font-family:'Jua';font-size:1.25rem;background:var(--yellow);border:3px solid var(--ink);
+    border-radius:16px;padding:3px 14px;box-shadow:0 3px 0 var(--shadow);}
+  .choice .time{background:var(--blue);color:#fff;}
+  .choice.c1{transform:rotate(-1.5deg);} .choice.c1:active{transform:rotate(-1.5deg) translateY(6px);}
+  .choice.c2{transform:rotate(1.5deg);} .choice.c2:active{transform:rotate(1.5deg) translateY(6px);}
+  .choice.dim{opacity:.35;filter:grayscale(.6);}
+  .choice.tooexp{position:relative;}
+  .choice .nope{position:absolute;top:8px;right:8px;background:var(--pink);color:#fff;border:3px solid var(--ink);
+    border-radius:14px;font-size:.85rem;padding:3px 10px;font-family:'Gaegu';font-weight:700;box-shadow:0 3px 0 var(--shadow);}
+  .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);
+    background:var(--pink);color:#fff;font-size:1.8rem;border:4px solid var(--ink);border-radius:50%;
+    width:64px;height:64px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 var(--shadow);z-index:5;}
+
+  /* ---- feedback overlay ---- */
+  .overlay{position:fixed;inset:0;background:rgba(58,46,42,.55);display:flex;align-items:center;justify-content:center;
+    padding:18px;z-index:50;animation:fade .25s ease;}
+  .card{background:var(--paper);border:6px solid var(--ink);border-radius:32px;box-shadow:0 12px 0 var(--shadow);
+    padding:26px 22px;max-width:440px;width:100%;text-align:center;animation:pop .35s ease;}
+  .card h2{font-size:1.9rem;margin-bottom:6px;}
+  .pickrow{display:flex;justify-content:center;align-items:center;gap:16px;margin:14px 0;}
+  .pickrow .got{text-align:center;}
+  .pickrow .emo{font-size:3.2rem;}
+  .pickrow .tag{font-family:'Gaegu';font-weight:700;font-size:1rem;display:block;margin-top:4px;}
+  .pickrow .got.keep .tag{color:var(--green-d);}
+  .pickrow .got.gave{opacity:.55;}
+  .pickrow .got.gave .emo{filter:grayscale(1);}
+  .pickrow .arrow{font-size:1.6rem;}
+  .cost-note{background:#fff;border:4px dashed var(--ink);border-radius:20px;padding:12px;margin:12px 0;
+    font-family:'Gaegu';font-weight:700;font-size:1.15rem;line-height:1.5;}
+  .cost-note b{color:var(--pink-d);}
+
+  /* ---- reason mode ---- */
+  .reasons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
+  .reason{font-family:'Jua';font-size:1.05rem;padding:14px 8px;}
+  .reason .emo{font-size:1.8rem;display:block;}
+
+  /* ================= SUMMARY ================= */
+  .summary{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;animation:pop .5s;}
+  .summary h1{font-size:clamp(2rem,9vw,3rem);color:var(--green-d);text-shadow:3px 3px 0 var(--ink);}
+  .bigmascot{font-size:5rem;animation:bob 2s ease-in-out infinite;}
+  .sumbox{background:#fff;border:5px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--shadow);
+    padding:18px 22px;width:100%;max-width:420px;}
+  .sumrow{display:flex;justify-content:space-between;align-items:center;font-size:1.3rem;padding:8px 0;border-bottom:2px dashed #d8c9b8;}
+  .sumrow:last-child{border:none;}
+  .gavelist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px;}
+  .gavechip{background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:4px 10px;font-size:1.4rem;}
+
+  /* ================= TEACHER ================= */
+  .teacher{flex:1;display:flex;flex-direction:column;gap:16px;animation:pop .4s;}
+  .teacher h1{font-size:2rem;text-align:center;color:var(--blue-d);text-shadow:2px 2px 0 var(--ink);}
+  .panel{background:#fff;border:5px solid var(--ink);border-radius:24px;box-shadow:0 7px 0 var(--shadow);padding:18px;}
+  .panel h3{font-size:1.3rem;margin-bottom:12px;}
+  .bargroup{margin-bottom:18px;}
+  .bargroup .qlabel{font-family:'Gaegu';font-weight:700;font-size:1.05rem;margin-bottom:6px;}
+  .barline{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:1rem;}
+  .barline .name{width:90px;flex-shrink:0;font-size:.95rem;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bartrack{flex:1;background:var(--paper);border:3px solid var(--ink);border-radius:12px;height:26px;overflow:hidden;}
+  .barfill{height:100%;border-radius:9px;transition:width .8s cubic-bezier(.2,1,.4,1);display:flex;align-items:center;justify-content:flex-end;padding-right:6px;color:#fff;font-size:.85rem;}
+  .editrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:10px;margin-bottom:10px;}
+  .editrow input{font-family:'Gaegu';font-weight:700;border:3px solid var(--ink);border-radius:12px;padding:7px 10px;font-size:1rem;background:#fff;}
+  .editrow .emo-in{width:56px;text-align:center;font-size:1.3rem;}
+  .editrow .lab-in{flex:1;min-width:90px;}
+  .editrow .price-in{width:90px;}
+  .editrow .mid{font-size:1.1rem;color:var(--pink-d);}
+  .editrow .del{margin-left:auto;background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:50%;width:34px;height:34px;cursor:pointer;font-family:'Jua';box-shadow:0 3px 0 var(--shadow);}
+  .note{font-family:'Gaegu';font-weight:700;font-size:.95rem;opacity:.8;text-align:center;}
+
+  .btnrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px;}
+
+  /* confetti */
+  .confetti{position:fixed;top:-20px;font-size:1.5rem;z-index:60;pointer-events:none;animation:fall linear forwards;}
+
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-12px) rotate(3deg);}}
+  @keyframes pop{0%{transform:scale(.8);opacity:0;}100%{transform:scale(1);opacity:1;}}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9;}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+  .shake{animation:shake .35s;}
+
+  @media(max-width:520px){
+    .choice{min-height:190px;}
+    .mode-card{font-size:1.2rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== TOP BAR ===== -->
+  <div class="topbar" id="topbar">
+    <button class="btn small home-btn hidden" id="homeBtn" onclick="goHome()">🏠</button>
+    <span id="modeTitle" class="pill round hidden"></span>
+    <span id="moneyPill" class="pill money hidden"></span>
+    <span id="roundPill" class="pill round hidden"></span>
+  </div>
+
+  <!-- ===== HOME ===== -->
+  <div class="home" id="homeScreen">
+    <div class="mascot">🦊</div>
+    <div class="logo">골라골라!<small>한정된 돈과 시간 속에서, 현명하게 골라보자!</small></div>
+    <div class="modes">
+      <button class="btn yellow mode-card" onclick="startGame('taste')">
+        <span class="emo">😋</span><span>취향 모드<span class="sub">가볍게 골라보며 몸풀기</span></span>
+      </button>
+      <button class="btn green mode-card" onclick="startGame('money')">
+        <span class="emo">💰</span><span>용돈 모드<span class="sub">정해진 용돈으로 사기 (희소성·기회비용)</span></span>
+      </button>
+      <button class="btn purple mode-card" onclick="startGame('reason')">
+        <span class="emo">🤔</span><span>이유 모드<span class="sub">왜 골랐는지 생각해보기</span></span>
+      </button>
+    </div>
+    <button class="teacher-link" onclick="showTeacher()">👩‍🏫 선생님 화면 열기</button>
+  </div>
+
+  <!-- ===== PLAY ===== -->
+  <div class="play hidden" id="playScreen">
+    <div class="question" id="questionText"></div>
+    <div class="timerbar"><div class="timerfill" id="timerFill"></div></div>
+    <div class="choices" id="choices">
+      <div class="vs">VS</div>
+    </div>
+  </div>
+
+  <!-- ===== SUMMARY ===== -->
+  <div class="summary hidden" id="summaryScreen">
+    <div class="bigmascot">🦊🎉</div>
+    <h1 id="sumTitle">잘했어요!</h1>
+    <div class="sumbox" id="sumBox"></div>
+    <div class="btnrow">
+      <button class="btn green" onclick="restartSame()">🔁 다시 하기</button>
+      <button class="btn blue" onclick="goHome()">🏠 처음으로</button>
+    </div>
+  </div>
+
+  <!-- ===== TEACHER ===== -->
+  <div class="teacher hidden" id="teacherScreen">
+    <h1>👩‍🏫 선생님 화면</h1>
+    <div class="panel">
+      <h3>📊 우리 반 선택 비율</h3>
+      <div id="statsArea"><p class="note">아직 기록이 없어요. 학생들이 게임을 하면 여기에 막대그래프가 보여요!</p></div>
+      <div class="btnrow"><button class="btn small pink" onclick="resetStats()">기록 지우기</button></div>
+    </div>
+    <div class="panel">
+      <h3>✏️ 용돈 모드 문제 만들기</h3>
+      <p class="note" style="margin-bottom:10px;">이모지·이름·가격을 바꿔서 우리 반만의 문제를 만들어요.</p>
+      <div id="editArea"></div>
+      <div class="btnrow">
+        <button class="btn small yellow" onclick="addQuestion()">➕ 문제 추가</button>
+        <button class="btn small green" onclick="saveQuestions()">💾 저장</button>
+      </div>
+      <p class="note" id="saveMsg" style="margin-top:8px;"></p>
+    </div>
+    <div class="btnrow"><button class="btn blue" onclick="goHome()">🏠 처음으로</button></div>
+  </div>
+
+</div>
+
+<script>
+/* =================== DATA =================== */
+const tasteQs = [
+  {q:"무엇을 먹을까?", a:{emo:"🍢",label:"떡볶이"}, b:{emo:"🍗",label:"치킨"}},
+  {q:"무엇을 마실까?", a:{emo:"🥤",label:"콜라"}, b:{emo:"🧃",label:"주스"}},
+  {q:"어디서 놀까?", a:{emo:"🏞️",label:"공원"}, b:{emo:"🎮",label:"오락실"}},
+  {q:"어떤 간식?", a:{emo:"🍦",label:"아이스크림"}, b:{emo:"🍫",label:"초콜릿"}},
+  {q:"무슨 영화?", a:{emo:"🦸",label:"히어로물"}, b:{emo:"😂",label:"코미디"}},
+];
+
+// 용돈 모드: budget 안에서 고르기 (둘 다 못 사거나 하나만 살 수 있게 설계)
+const defaultMoneyQs = [
+  {q:"용돈 3,000원! 무엇을 살까?", budget:3000, a:{emo:"🍦",label:"아이스크림",price:2000}, b:{emo:"✏️",label:"학용품 세트",price:2500}},
+  {q:"용돈 5,000원! 무엇을 살까?", budget:5000, a:{emo:"🧸",label:"인형",price:4500}, b:{emo:"📚",label:"동화책",price:3000}},
+  {q:"용돈 2,000원! 무엇을 살까?", budget:2000, a:{emo:"🍪",label:"과자",price:1500}, b:{emo:"🖍️",label:"색연필",price:1800}},
+  {q:"용돈 6,000원! 무엇을 살까?", budget:6000, a:{emo:"🎮",label:"게임카드",price:5000}, b:{emo:"⚽",label:"축구공",price:4000}},
+];
+
+const reasonQs = [
+  {q:"주말 2시간! 무엇을 할까?", a:{emo:"🧑‍🤝‍🧑",label:"친구와 놀기"}, b:{emo:"📒",label:"숙제 미리 하기"}},
+  {q:"생일 선물 고르기", a:{emo:"🕹️",label:"비싼 게임기 (오래 기다려야 함)"}, b:{emo:"📖",label:"저렴한 책 (지금 바로)"}},
+  {q:"받은 1,000원, 어떻게?", a:{emo:"🍬",label:"지금 사탕 사먹기"}, b:{emo:"🐷",label:"저금통에 모으기"}},
+  {q:"방과 후 무엇을?", a:{emo:"🏃",label:"운동장에서 놀기"}, b:{emo:"🎨",label:"그림 그리기"}},
+];
+const reasonCards = [
+  {emo:"💵",label:"값이 알맞아서"},
+  {emo:"🙆",label:"꼭 필요해서"},
+  {emo:"😆",label:"즐거울 것 같아서"},
+  {emo:"⏰",label:"시간을 아껴서"},
+];
+
+const colorList = ["#ff7a9c","#5bc0eb","#7ed957","#ffd24c","#b388ff","#ff9f45"];
+
+/* =================== STATE =================== */
+let moneyQs = loadMoneyQs();
+let stats = loadStats();           // { questionText: { labelA:count, labelB:count } }
+let mode = null, queue = [], idx = 0;
+let money = 0, gaveUp = [], bought = [];
+let timer = null, timeLeft = 0, current = null, locked = false;
+
+/* =================== STORAGE (in-memory + best-effort) =================== */
+function loadMoneyQs(){
+  try{ const s = JSON.parse(window.name||"{}"); if(s.moneyQs) return s.moneyQs; }catch(e){}
+  return JSON.parse(JSON.stringify(defaultMoneyQs));
+}
+function loadStats(){
+  try{ const s = JSON.parse(window.name||"{}"); if(s.stats) return s.stats; }catch(e){}
+  return {};
+}
+function persist(){
+  try{
+    const s = JSON.parse(window.name||"{}");
+    s.moneyQs = moneyQs; s.stats = stats;
+    window.name = JSON.stringify(s);
+  }catch(e){}
+}
+
+/* =================== SCREENS =================== */
+const screens = ["homeScreen","playScreen","summaryScreen","teacherScreen"];
+function show(id){
+  screens.forEach(s=>document.getElementById(s).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+function setTop({home=false,title="",moneyTxt="",roundTxt=""}){
+  document.getElementById("homeBtn").classList.toggle("hidden",!home);
+  const mt=document.getElementById("modeTitle"); mt.textContent=title; mt.classList.toggle("hidden",!title);
+  const mp=document.getElementById("moneyPill"); mp.textContent=moneyTxt; mp.classList.toggle("hidden",!moneyTxt);
+  const rp=document.getElementById("roundPill"); rp.textContent=roundTxt; rp.classList.toggle("hidden",!roundTxt);
+}
+
+function goHome(){
+  clearInterval(timer);
+  setTop({home:false});
+  show("homeScreen");
+}
+
+/* =================== GAME FLOW =================== */
+function startGame(m){
+  mode=m; idx=0; money=0; gaveUp=[]; bought=[];
+  if(m==="taste") queue=shuffle([...tasteQs]);
+  else if(m==="money") queue=shuffle(JSON.parse(JSON.stringify(moneyQs)));
+  else queue=shuffle([...reasonQs]);
+  show("playScreen");
+  nextRound();
+}
+
+function nextRound(){
+  if(idx>=queue.length){ return showSummary(); }
+  current=queue[idx]; locked=false;
+  const titleMap={taste:"😋 취향 모드",money:"💰 용돈 모드",reason:"🤔 이유 모드"};
+  setTop({
+    home:true,
+    title:titleMap[mode],
+    moneyTxt: mode==="money" ? "💰 "+current.budget.toLocaleString()+"원" : "",
+    roundTxt:`${idx+1} / ${queue.length}`
+  });
+  document.getElementById("questionText").textContent=current.q;
+  renderChoices();
+  startTimer(mode==="reason"?12:8);
+}
+
+function renderChoices(){
+  const box=document.getElementById("choices");
+  box.innerHTML='<div class="vs">VS</div>';
+  ["a","b"].forEach((key,i)=>{
+    const c=current[key];
+    const div=document.createElement("div");
+    div.className="choice c"+(i+1);
+    let priceHtml="";
+    if(mode==="money") priceHtml=`<div class="price">${c.price.toLocaleString()}원</div>`;
+    const tooExp = mode==="money" && c.price>current.budget;
+    if(tooExp) div.classList.add("tooexp");
+    div.innerHTML=`${tooExp?'<div class="nope">못 사요!</div>':''}
+      <div class="emo">${c.emo}</div>
+      <div class="label">${c.label}</div>${priceHtml}`;
+    div.onclick=()=>choose(key);
+    box.appendChild(div);
+  });
+}
+
+function startTimer(sec){
+  clearInterval(timer);
+  timeLeft=sec; const total=sec;
+  const fill=document.getElementById("timerFill");
+  fill.style.width="100%"; fill.style.background="var(--green)";
+  timer=setInterval(()=>{
+    timeLeft-=0.1;
+    const pct=Math.max(0,timeLeft/total*100);
+    fill.style.width=pct+"%";
+    if(pct<50) fill.style.background="var(--yellow)";
+    if(pct<25) fill.style.background="var(--pink)";
+    if(timeLeft<=0){ clearInterval(timer); if(!locked) autoPick(); }
+  },100);
+}
+function autoPick(){
+  // 시간 초과: 무작위지만 살 수 있는 것 우선
+  let key="a";
+  if(mode==="money"){
+    const aOk=current.a.price<=current.budget, bOk=current.b.price<=current.budget;
+    if(aOk&&!bOk) key="a"; else if(bOk&&!aOk) key="b"; else key=Math.random()<.5?"a":"b";
+  } else key=Math.random()<.5?"a":"b";
+  choose(key,true);
+}
+
+function choose(key,auto=false){
+  if(locked) return;
+  const picked=current[key];
+  // 용돈 모드: 너무 비싸면 못 삼
+  if(mode==="money" && picked.price>current.budget && !auto){
+    const box=document.getElementById("choices");
+    box.classList.add("shake"); setTimeout(()=>box.classList.remove("shake"),350);
+    return;
+  }
+  locked=true; clearInterval(timer);
+  const otherKey = key==="a"?"b":"a";
+  recordStat(current.q, current[key].label, current[otherKey].label);
+
+  if(mode==="reason"){ askReason(key,otherKey); return; }
+
+  if(mode==="money"){
+    if(picked.price<=current.budget){ money+=picked.price; bought.push(picked); }
+    gaveUp.push(current[otherKey]);
+  } else {
+    gaveUp.push(current[otherKey]);
+  }
+  showFeedback(current[key],current[otherKey]);
+}
+
+/* ---- reason mode: ask why ---- */
+function askReason(key,otherKey){
+  const ov=document.createElement("div");
+  ov.className="overlay"; ov.id="ovReason";
+  const cards=reasonCards.map((r,i)=>
+    `<button class="btn reason" style="background:${colorList[i]};color:#fff" onclick="pickReason('${key}','${otherKey}','${r.label}')">
+      <span class="emo">${r.emo}</span>${r.label}</button>`).join("");
+  ov.innerHTML=`<div class="card">
+    <h2>왜 골랐나요?</h2>
+    <div class="pickrow"><div class="got"><div class="emo">${current[key].emo}</div>
+      <span class="tag">${current[key].label}</span></div></div>
+    <div class="reasons">${cards}</div>
+    <p class="note">정답은 없어요. 내 생각을 골라봐요!</p>
+  </div>`;
+  document.body.appendChild(ov);
+}
+function pickReason(key,otherKey,reason){
+  document.getElementById("ovReason")?.remove();
+  gaveUp.push(current[otherKey]);
+  current._reason=reason;
+  showFeedback(current[key],current[otherKey],reason);
+}
+
+/* ---- feedback overlay ---- */
+function showFeedback(picked,given,reason){
+  const ov=document.createElement("div");
+  ov.className="overlay"; ov.id="ovFb";
+  let costNote=`<div class="cost-note">🦊 <b>${picked.label}</b>을(를) 골랐으니<br><b>${given.label}</b>은(는) 포기했어요!<br>이게 바로 <b>기회비용</b>이에요.</div>`;
+  if(reason) costNote=`<div class="cost-note">🦊 <b>${reason}</b> ${picked.label}을(를) 골랐군요!<br>대신 <b>${given.label}</b>은(는) 포기했어요.<br>이게 바로 <b>기회비용</b>이에요.</div>`;
+  if(mode==="money"){
+    const left=current.budget-(picked.price<=current.budget?picked.price:0);
+    costNote=`<div class="cost-note">🦊 <b>${picked.label}</b>(${picked.price.toLocaleString()}원)을 샀어요!<br>
+      남은 돈: <b>${left.toLocaleString()}원</b><br>
+      <b>${given.label}</b>은(는) 못 샀어요 → <b>기회비용</b>!</div>`;
+  }
+  ov.innerHTML=`<div class="card">
+    <h2>${["좋아요!","멋진 선택!","오케이!","현명해요!"][idx%4]}</h2>
+    <div class="pickrow">
+      <div class="got keep"><div class="emo">${picked.emo}</div><span class="tag">✅ 골랐어요</span></div>
+      <div class="arrow">➜</div>
+      <div class="got gave"><div class="emo">${given.emo}</div><span class="tag">🙅 포기했어요</span></div>
+    </div>
+    ${costNote}
+    <button class="btn green" onclick="afterFeedback()">${idx+1>=queue.length?"끝내기 🎉":"다음 ➡️"}</button>
+  </div>`;
+  document.body.appendChild(ov);
+}
+function afterFeedback(){
+  document.getElementById("ovFb")?.remove();
+  idx++; nextRound();
+}
+
+/* =================== SUMMARY =================== */
+function showSummary(){
+  setTop({home:true,title:"",moneyTxt:"",roundTxt:""});
+  show("summaryScreen");
+  popConfetti();
+  const box=document.getElementById("sumBox");
+  let html="";
+  if(mode==="money"){
+    const start=queue.reduce((s,q)=>s+q.budget,0);
+    html+=`<div class="sumrow"><span>🛒 산 물건</span><b>${bought.length}개</b></div>`;
+    html+=`<div class="sumrow"><span>💸 쓴 돈</span><b>${money.toLocaleString()}원</b></div>`;
+  }
+  html+=`<div class="sumrow"><span>🙅 포기한 것</span><b>${gaveUp.length}개</b></div>`;
+  html+=`<div style="margin-top:6px"><span style="font-family:'Gaegu';font-weight:700">내가 포기한 기회비용 👇</span>
+    <div class="gavelist">${gaveUp.map(g=>`<span class="gavechip">${g.emo}</span>`).join("")}</div></div>`;
+  box.innerHTML=html;
+  document.getElementById("sumTitle").textContent =
+    mode==="money" ? "장보기 끝! 🛍️" : (mode==="reason" ? "생각하며 잘 골랐어요! 🤔" : "재밌었죠? 😆");
+  persist();
+}
+function restartSame(){ if(mode) startGame(mode); }
+
+/* =================== STATS =================== */
+function recordStat(q,pickedLabel,otherLabel){
+  if(!stats[q]) stats[q]={};
+  stats[q][pickedLabel]=(stats[q][pickedLabel]||0)+1;
+  if(!(otherLabel in stats[q])) stats[q][otherLabel]=stats[q][otherLabel]||0;
+  persist();
+}
+function resetStats(){ stats={}; persist(); renderStats(); }
+
+function renderStats(){
+  const area=document.getElementById("statsArea");
+  const keys=Object.keys(stats);
+  if(keys.length===0){ area.innerHTML='<p class="note">아직 기록이 없어요. 학생들이 게임을 하면 여기에 막대그래프가 보여요!</p>'; return; }
+  area.innerHTML=keys.map(q=>{
+    const opts=stats[q];
+    const total=Object.values(opts).reduce((a,b)=>a+b,0)||1;
+    const bars=Object.entries(opts).map(([name,cnt],i)=>{
+      const pct=Math.round(cnt/total*100);
+      return `<div class="barline"><span class="name">${name}</span>
+        <div class="bartrack"><div class="barfill" style="width:${pct}%;background:${colorList[i%colorList.length]}">${pct>12?pct+"%":""}</div></div>
+        <span>${cnt}표</span></div>`;
+    }).join("");
+    return `<div class="bargroup"><div class="qlabel">📌 ${q}</div>${bars}</div>`;
+  }).join("");
+}
+
+/* =================== TEACHER EDIT =================== */
+function showTeacher(){
+  setTop({home:false});
+  show("teacherScreen");
+  renderStats();
+  renderEdit();
+  document.getElementById("saveMsg").textContent="";
+}
+function renderEdit(){
+  const area=document.getElementById("editArea");
+  area.innerHTML=moneyQs.map((q,i)=>`
+    <div class="editrow">
+      <input class="emo-in" value="${q.a.emo}" oninput="updateQ(${i},'a','emo',this.value)">
+      <input class="lab-in" value="${q.a.label}" oninput="updateQ(${i},'a','label',this.value)">
+      <input class="price-in" type="number" value="${q.a.price}" oninput="updateQ(${i},'a','price',this.value)">원
+      <span class="mid">VS</span>
+      <input class="emo-in" value="${q.b.emo}" oninput="updateQ(${i},'b','emo',this.value)">
+      <input class="lab-in" value="${q.b.label}" oninput="updateQ(${i},'b','label',this.value)">
+      <input class="price-in" type="number" value="${q.b.price}" oninput="updateQ(${i},'b','price',this.value)">원
+      <button class="del" onclick="delQ(${i})">✕</button>
+    </div>
+    <div class="editrow" style="margin-top:-6px;background:#fff">
+      <span class="mid">💰 용돈</span>
+      <input class="price-in" type="number" value="${q.budget}" oninput="updateBudget(${i},this.value)">원
+    </div>`).join("");
+}
+function updateQ(i,key,field,val){
+  moneyQs[i][key][field] = field==="price" ? (parseInt(val)||0) : val;
+}
+function updateBudget(i,val){
+  moneyQs[i].budget=parseInt(val)||0;
+  moneyQs[i].q=`용돈 ${moneyQs[i].budget.toLocaleString()}원! 무엇을 살까?`;
+}
+function addQuestion(){
+  moneyQs.push({q:"용돈 3,000원! 무엇을 살까?",budget:3000,
+    a:{emo:"🎁",label:"새 물건",price:2000},b:{emo:"🍭",label:"간식",price:1500}});
+  renderEdit();
+}
+function delQ(i){ moneyQs.splice(i,1); renderEdit(); }
+function saveQuestions(){
+  moneyQs.forEach(q=>{ if(!q.q||!q.q.includes(q.budget.toLocaleString())) q.q=`용돈 ${q.budget.toLocaleString()}원! 무엇을 살까?`; });
+  persist();
+  document.getElementById("saveMsg").textContent="✅ 저장했어요! 이제 용돈 모드에 나와요.";
+}
+
+/* =================== UTIL =================== */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function popConfetti(){
+  const em=["🎉","⭐","🎈","✨","🦊","💰"];
+  for(let i=0;i<24;i++){
+    const c=document.createElement("div");
+    c.className="confetti"; c.textContent=em[Math.floor(Math.random()*em.length)];
+    c.style.left=Math.random()*100+"vw";
+    c.style.animationDuration=(2+Math.random()*2)+"s";
+    c.style.animationDelay=(Math.random()*.6)+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4500);
+  }
+}
+</script>
+</body>
+</html>
